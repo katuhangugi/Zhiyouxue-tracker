@@ -6,9 +6,9 @@ services:
     container_name: zhiyouxue-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: tracker_user
-      POSTGRES_PASSWORD: Ngugi1710
-      POSTGRES_DB: zhiyouxue
+      POSTGRES_USER:
+      POSTGRES_PASSWORD: 
+      POSTGRES_DB: 
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
