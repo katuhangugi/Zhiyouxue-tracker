@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: transparent;
+      width: 60px;
+      height: 60px;
+      overflow: hidden;
+    }
+    #dot {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 2px 12px rgba(37,99,235,.5);
+      transition: transform .15s, box-shadow .15s;
+      font-family: -apple-system, sans-serif;
+      user-select: none;
+    }
+    #dot:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 20px rgba(37,99,235,.7);
+    }
+    #dot:active { transform: scale(.95); }
+  </style>
+</head>
+<body>
+  <div id="dot">?</div>
+</body>
+</html>

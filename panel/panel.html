@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>选题答疑</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div id="root">
+    <div class="panel-header">
+      <h3>咨询老师</h3>
+      <button id="btnCollapsePanel" class="close-btn" type="button" title="收起至右侧边栏" aria-label="收起">×</button>
+    </div>
+
+    <div class="question-card">
+      <div id="contextBar" class="context-bar">选择题号</div>
+      <div id="stats"></div>
+      <div id="grid"></div>
+    </div>
+
+    <button id="btnGetHelp" class="help-btn" disabled>
+      开始咨询
+    </button>
+
+    <div id="selectedBox" class="selected-box">练习提交后显示题号</div>
+
+    <div id="status"></div>
+  </div>
+  <script>
+    const send = (channel, data) => {
+      if (window.__trackerIPC && window.__trackerIPC.send) {
+        window.__trackerIPC.send(channel, data);
+      }
+    };
+    document.getElementById('root').addEventListener('mouseenter', () => send('panel-enter'));
+    document.getElementById('root').addEventListener('mouseleave', () => send('panel-leave'));
+    document.getElementById('btnCollapsePanel').addEventListener('click', () => send('panel-collapse'));
+  </script>
+  <script src="panel-renderer.js"></script>
+</body>
+</html>

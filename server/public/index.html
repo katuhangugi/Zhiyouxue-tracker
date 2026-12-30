@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智优学 · 智能遥测控制台</title>
+  <meta name="description" content="知优学100 学生行为遥测与数据分析控制台">
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">
+          <img class="brand-logo" src="/assets/logo.svg" alt="智优学 科技培优 遇见未来">
+          <div class="brand-info">
+            <span class="brand-title">知优学100 · 智能伴学遥测引擎</span>
+            <span class="brand-sub">智优学管理系统 · 科技培优 遇见未来</span>
+          </div>
+        </div>
+
+      </div>
+      <div class="topbar-right">
+        <div class="poll-control">
+          <span class="control-label">轮询:</span>
+          <select id="pollIntervalSelect" class="form-select">
+            <option value="2000" selected>2s</option>
+            <option value="10000">10s</option>
+            <option value="30000">30s</option>
+            <option value="0">暂停</option>
+          </select>
+        </div>
+        <button id="btnOpenSyncModal" class="btn btn-accent" style="background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff;font-weight:600">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          同步学生真实数据 (任意账号)
+        </button>
+        <a href="/connect" target="_blank" class="btn btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          跨设备连接
+        </a>
+        <button id="btnRefreshAll" class="btn btn-primary">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          刷新
+        </button>
+      </div>
+    </header>
+
+
+    <!-- ── CONNECTIVITY BANNER ───────────────────────────────────────────── -->
+    <div id="connectivityBanner" class="connectivity-banner connectivity-checking">
+      <div class="conn-left">
+        <div class="conn-dot" id="connDot"></div>
+        <span id="connStatusText">正在探测 zhiyouxue100.com 连接状态...</span>
+      </div>
+      <div class="conn-right">
+        <span id="connDetail"></span>
+        <button class="btn btn-xs btn-outline" id="btnReprobe" style="opacity:0.7">重新探测</button>
+      </div>
+    </div>
+
+    <nav class="subnav">
+      <div class="subnav-tabs">
+        <button class="nav-tab active" data-tab="tab-overview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          实时事件流 <span class="tab-badge" id="eventCountBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-students">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          学生画像 <span class="tab-badge" id="studentCountBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-explains">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          答疑队列 <span class="tab-badge highlight" id="explainCountBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="tab-progress">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+          统计概况
+        </button>
+        <button class="nav-tab" data-tab="tab-weaknesses">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          薄弱点透视
+        </button>
+        <button class="nav-tab" data-tab="tab-notifications">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          霸屏通知
+        </button>
+        <button class="nav-tab" data-tab="tab-settings" id="tabNavSettings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          采集策略
+        </button>
+        <button class="nav-tab" data-tab="tab-system">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+          系统诊断
+        </button>
+      </div>
+    </nav>
+
+    <main class="main-content">
+
+      <!-- TAB 1: LIVE EVENTS -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">累计捕获事件</span><span class="kpi-icon kpi-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span></div>
+            <div class="kpi-body"><span class="kpi-value" id="kpiTotalEvents">0</span><span class="kpi-subtext">XHR/Fetch 拦截写入 WAL</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">已识别学生账号</span><span class="kpi-icon kpi-purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+            <div class="kpi-body"><span class="kpi-value" id="kpiStudents">0</span><span class="kpi-subtext">唯一 Student UID</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">测验评测次数</span><span class="kpi-icon kpi-emerald"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span></div>
+            <div class="kpi-body"><span class="kpi-value" id="kpiAssessments">0</span><span class="kpi-subtext">完成并打分记录</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">平均答题正确率</span><span class="kpi-icon kpi-amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/></svg></span></div>
+            <div class="kpi-body"><span class="kpi-value" id="kpiAvgAccuracy">--%</span><span class="kpi-subtext">基于全部评测事件</span></div>
+            <div class="kpi-accuracy-bar" id="kpiAccuracyBarWrap" style="display:none"><div class="kpi-accuracy-fill" id="kpiAccuracyBar"></div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">待响应答疑请求</span><span class="kpi-icon kpi-rose"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></div>
+            <div class="kpi-body"><span class="kpi-value" id="kpiExplains">0</span><span class="kpi-subtext">学生主动求助触发</span></div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="overview-row">
+          <div class="card chart-card">
+            <div class="chart-card-header"><span class="chart-card-title">事件类型分布</span><span class="chart-card-sub" id="chartTotalLabel">-- 条</span></div>
+            <div id="eventTypeChart" class="event-type-chart"></div>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-card-header"><span class="chart-card-title">练习模式分布</span></div>
+            <div id="modeChart" class="mode-donut-wrap"><div class="donut-placeholder">暂无数据</div></div>
+          </div>
+        </div>
+
+        <!-- Sheet 3: 事件类型选项卡 -->
+        <div class="category-tabs-bar" id="eventCategoryTabs">
+          <button class="cat-tab active" data-cat="all">全部事件</button>
+          <button class="cat-tab" data-cat="login">系统登录</button>
+          <button class="cat-tab" data-cat="training">学习训练</button>
+          <button class="cat-tab" data-cat="video">视频播放</button>
+          <button class="cat-tab" data-cat="help">学生求助</button>
+          <button class="cat-tab" data-cat="info">信息加载</button>
+          <button class="cat-tab" data-cat="click">交互点击</button>
+          <button class="cat-tab" data-cat="overview">统计概况 ↗</button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-toolbar">
+          <div class="search-box">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="eventSearchInput" placeholder="搜索学生账号 / 姓名 / 测验ID / 模块... (按 / 聚焦)" class="form-input">
+          </div>
+          <div class="pill-group" id="eventTypeFilters">
+            <button class="pill active" data-type="all">全部事件</button>
+            <button class="pill" data-type="assessment_graded">测验打分</button>
+            <button class="pill" data-type="question_set_loaded">试卷加载</button>
+            <button class="pill" data-type="explain_requested">学生求助</button>
+            <button class="pill" data-type="video_play">视频播放</button>
+            <button class="pill" data-type="wrong_book_sync">错题同步</button>
+            <button class="pill" data-type="question_answered">单题作答</button>
+            <button class="pill" data-type="student_click">交互点击</button>
+          </div>
+        </div>
+
+        <div class="table-container card">
+          <table class="data-table" id="eventsTable">
+            <thead id="eventsTableHead">
+              <tr>
+                <th style="width:130px">时间</th>
+                <th style="width:160px">事件类型</th>
+                <th style="width:150px">学生账号 / 姓名</th>
+                <th style="width:110px">模式</th>
+                <th style="width:130px">学科 / 模块</th>
+                <th>摘要 (分数 / 正确率 / 耗时)</th>
+                <th style="width:70px;text-align:center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <tr><td colspan="7" class="empty-state"><div class="empty-box"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg><h4>正在等待遥测事件...</h4><p>学生在 Electron 窗口中操作知优学系统时，此处将实时展示捕获的数据包。</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: STUDENT ANALYTICS -->
+      <section id="tab-students" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2>学生学习画像 (Student Analytics)</h2>
+            <p class="section-desc">基于 PostgreSQL JSONB 存储数据，自动聚合每位学生的测验历史、准确率趋势及薄弱分布。</p>
+          </div>
+          <button class="btn btn-outline" id="btnRefreshStudents">刷新画像</button>
+        </div>
+        <div id="studentCardsContainer" class="student-cards-grid">
+          <div class="empty-state" style="padding:40px">正在加载学生数据...</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXPLAIN QUEUE (Sheet 3 选题答疑模板) -->
+      <section id="tab-explains" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2>选题答疑记录 (Explain Requests)</h2>
+            <p class="section-desc">当学生在右侧吸附窗口选择题号并点击【获得帮助】后，采集题目截图、imgkey、答疑用时与「学会了/没学会」反馈。</p>
+          </div>
+        </div>
+        <div class="table-container card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:130px">发生时间</th>
+                <th style="width:130px">账户姓名</th>
+                <th style="width:90px">学习模式</th>
+                <th style="width:100px">科目</th>
+                <th>教材名称 / 练习章节</th>
+                <th style="width:80px">答疑题号</th>
+                <th style="width:120px">题目</th>
+                <th style="width:90px">答疑用时</th>
+                <th style="width:100px">学习反馈</th>
+                <th style="width:70px;text-align:center">详情</th>
+              </tr>
+            </thead>
+            <tbody id="explainsTableBody">
+              <tr><td colspan="10" class="empty-state">暂无答疑请求记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3.5: 统计概况 (Sheets 5, 6, 7, 8, 9, 10) -->
+      <section id="tab-progress" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2>学习进度统计概况 (Progress Overview)</h2>
+            <p class="section-desc">对应 Excel「学习进度概况列表」「训练详情列表」「可用科目」「任务列表」「教材章节目录」与在线时长分层汇总。</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="progressStudentFilter" class="form-select"><option value="">全部学生</option></select>
+            <select id="progressModeFilter" class="form-select">
+              <option value="">全部模式</option>
+              <option value="intelligent_training">智能训练</option>
+              <option value="summer_training">暑期训练</option>
+              <option value="training">强基训练</option>
+              <option value="sync_training">自主训练</option>
+            </select>
+            <button class="btn btn-outline" id="btnRefreshProgress">刷新概况</button>
+          </div>
+        </div>
+
+        <div id="progressOverviewContainer" class="progress-sections"></div>
+
+        <div class="progress-two-col">
+          <div class="card" style="padding:18px">
+            <div class="chart-card-header"><span class="chart-card-title">可用科目与状态 (Sheet 5)</span></div>
+            <div id="availableSubjectsBox"></div>
+          </div>
+          <div class="card" style="padding:18px">
+            <div class="chart-card-header"><span class="chart-card-title">科目在线时长汇总 (Sheet 4)</span></div>
+            <div id="subjectOnlineBox"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px;margin-top:16px">
+          <div class="chart-card-header">
+            <span class="chart-card-title">任务列表 (Sheet 6)</span>
+            <span class="chart-card-sub" id="taskSummaryBadge">总任务 0 · 已完成 0 · 未完成 0</span>
+          </div>
+          <div id="taskListBox"></div>
+        </div>
+
+        <div class="card" style="padding:18px;margin-top:16px">
+          <div class="chart-card-header"><span class="chart-card-title">教材章节目录与常见错题 (Sheets 7 &amp; 8)</span></div>
+          <div id="unitTreeBox"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4.5: 霸屏通知配置 (Sheet 11) -->
+      <section id="tab-notifications" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2>霸屏通知配置与双向回传 (Sheet 11)</h2>
+            <p class="section-desc">配置并向学生桌面端推送全屏通知（支持图片放大查看），学生确认或回复后自动回传至本控制台。</p>
+          </div>
+          <button class="btn btn-outline" id="btnRefreshNotifs">刷新回传状态</button>
+        </div>
+        <div class="notif-layout">
+          <div class="card" style="padding:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+              <h3 style="font-size:14px;margin:0">推送新霸屏通知</h3>
+              <button type="button" class="btn btn-xs btn-outline" id="btnFillTestNotif">🎨 填入测试图文与语音</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div>
+                <label class="form-lbl">目标学生账号（留空则向全部学生推送）</label>
+                <input type="text" id="notifTargetInput" class="form-input" placeholder="例如: 18653786899 或留空" style="padding-left:12px">
+              </div>
+              <div>
+                <label class="form-lbl">通知标题</label>
+                <input type="text" id="notifTitleInput" class="form-input" placeholder="例如: 今日任务提醒 / 错题复习通知" style="padding-left:12px">
+              </div>
+              <div>
+                <label class="form-lbl">通知正文内容</label>
+                <textarea id="notifContentInput" class="form-input" style="padding:10px 12px;height:90px" placeholder="请输入向学生展示的霸屏通知正文..."></textarea>
+              </div>
+              <div>
+                <label class="form-lbl">通知图片（URL、上传本地图片，或使用测试无边框图片）</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="text" id="notifImgUrlInput" class="form-input" placeholder="/assets/notify-test-banner.svg 或上传图片" style="padding-left:12px">
+                  <input type="file" id="notifImgFileInput" accept="image/*" style="max-width:170px;font-size:12px">
+                </div>
+                <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)">
+                    <input type="checkbox" id="notifBorderlessImg" checked> 无边框图片模式（透明/无框浮动展示）
+                  </label>
+                  <button type="button" class="btn btn-xs btn-outline" id="btnUseTestImg">使用内置测试图</button>
+                </div>
+                <div id="notifImgPreviewWrap" style="display:none;margin-top:8px">
+                  <img id="notifImgPreview" style="max-height:110px;cursor:zoom-in;background:transparent" alt="预览">
+                </div>
+              </div>
+              <div>
+                <label class="form-lbl">声音 / 语音播报（留空则使用内置提示音 + 语音朗读文字）</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="text" id="notifAudioUrlInput" class="form-input" placeholder="可选音频 URL（mp3/wav）或上传本地音频" style="padding-left:12px">
+                  <input type="file" id="notifAudioFileInput" accept="audio/*" style="max-width:170px;font-size:12px">
+                </div>
+                <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--text-secondary)">
+                  <input type="checkbox" id="notifAutoPlayAudio" checked> 弹出时自动播放声音（界面始终显示声音播放按钮）
+                </label>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div>
+                  <label class="form-lbl">反馈按钮（逗号分隔）</label>
+                  <input type="text" id="notifButtonsInput" class="form-input" value="我知道了,立即去完成" style="padding-left:12px">
+                </div>
+                <div>
+                  <label class="form-lbl">自动关闭倒计时（秒，0为不自动关闭）</label>
+                  <input type="number" id="notifAutoCloseInput" class="form-input" value="0" min="0" style="padding-left:12px">
+                </div>
+              </div>
+              <div style="display:flex;gap:18px;font-size:12.5px;color:var(--text-secondary)">
+                <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="notifRequireAck" checked> 必须点击确认后关闭</label>
+                <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="notifAllowReply" checked> 允许学生填写回复信息回传</label>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-primary" id="btnSendNotif">📢 发送霸屏通知</button>
+                <button type="button" class="btn btn-accent" id="btnPreviewNotif">🚀 立即测试弹出画面</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:20px">
+            <h3 style="margin-bottom:14px;font-size:14px">已推送通知与回传记录</h3>
+            <div id="notifListContainer" style="display:flex;flex-direction:column;gap:12px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: WEAKNESS RADAR -->
+      <section id="tab-weaknesses" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2>错题与薄弱点透视 (Weakness Radar)</h2>
+            <p class="section-desc">基于全部测验 per_question 数组，聚合错误率最高的题号与知识点分布。</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="font-size:12px;color:var(--text-muted)">学生筛选:</label>
+            <select id="weaknessStudentFilter" class="form-select"><option value="">全班汇总</option></select>
+          </div>
+        </div>
+        <div class="card" style="padding:20px">
+          <div id="weaknessList" class="weakness-grid">
+            <div class="empty-state">暂无测验错题数据，提交测验后将自动聚合</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2>数据采集策略与开关控制</h2>
+            <p class="section-desc">无需修改代码或重启客户端，在此开启或关闭特定的学科模块、数据分类及事件传输。</p>
+          </div>
+          <div class="config-actions">
+            <span class="config-version-pill" id="configVersionBadge">配置版本: v1</span>
+            <button id="btnSaveConfig" class="btn btn-primary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> 保存策略</button>
+            <button id="btnResetConfig" class="btn btn-outline">重置</button>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-group card"><div class="group-header"><span class="group-icon">📦</span><div><h3>业务学习模块 (Modules)</h3><p>控制是否采集特定学习版块的交互数据</p></div></div><div class="toggles-list" id="group-modules"></div></div>
+          <div class="settings-group card"><div class="group-header"><span class="group-icon">🏷️</span><div><h3>数据类别门禁 (Categories)</h3><p>控制内容数据 (试题/选项) 与行为数据 (耗时/点击)</p></div></div><div class="toggles-list" id="group-categories"></div></div>
+          <div class="settings-group card"><div class="group-header"><span class="group-icon">⚡</span><div><h3>事件类型微调 (Event Types)</h3><p>单个事件类型的拦截与放行策略</p></div></div><div class="toggles-list" id="group-events"></div></div>
+          <div class="settings-group card"><div class="group-header"><span class="group-icon">🎯</span><div><h3>练习模式分流 (Modes)</h3><p>自主刷题 vs 老师发布的班级任务</p></div></div><div class="toggles-list" id="group-modes"></div></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SYSTEM -->
+      <section id="tab-system" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2>系统状态与测试控制台</h2>
+            <p class="section-desc">查看 PostgreSQL 数据库连接状态、JSONB 索引、环境参数以及快捷重置工具。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted)">
+            <span class="pulse-dot" style="flex-shrink:0"></span>
+            自动刷新 (10s)
+          </div>
+        </div>
+        <div class="diagnostic-grid">
+          <div class="card" style="padding:20px">
+            <h3 style="margin-bottom:16px">引擎与存储状态</h3>
+            <div class="stat-rows">
+              <div class="stat-row"><span class="stat-lbl">服务监听地址:</span><span class="stat-val code">http://localhost:3000</span></div>
+              <div class="stat-row"><span class="stat-lbl">数据库连接:</span><span class="stat-val code">DATABASE_URL / PGHOST</span></div>
+              <div class="stat-row"><span class="stat-lbl">数据库日记模式:</span><span class="stat-val badge-green">WAL (Write-Ahead Logging)</span></div>
+              <div class="stat-row"><span class="stat-lbl">客户端 IndexedDB 队列:</span><span class="stat-val badge-green">zyx_tracker.wal (Active)</span></div>
+              <div class="stat-row"><span class="stat-lbl">服务启动时长:</span><span class="stat-val" id="diagUptime">--</span></div>
+              <div class="stat-row"><span class="stat-lbl">阿里云部署状态:</span><span class="stat-val badge-amber">本地开发模式 (待切换生产云端)</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Drawer -->
+    <div id="inspectorDrawer" class="drawer-overlay">
+      <div class="drawer">
+        <div class="drawer-header">
+          <div><span class="drawer-pretitle">遥测报文详情</span><h3 class="drawer-title" id="drawerTitle">Event Inspector</h3></div>
+          <button class="btn-close" id="btnCloseDrawer">&times;</button>
+        </div>
+        <div class="drawer-body">
+          <div class="drawer-section"><h4 class="section-title">元数据概要 (Metadata)</h4><div class="metadata-grid" id="drawerMetaGrid"></div></div>
+          <div class="drawer-section" id="drawerQuestionsSection" style="display:none"><h4 class="section-title">题目与答题明细 (Per-Question)</h4><div id="drawerQuestionsContainer"></div></div>
+          <div class="drawer-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h4 class="section-title" style="margin:0">原始 JSON 载荷</h4><button class="btn btn-xs btn-outline" id="btnCopyJson">复制 JSON</button></div>
+            <pre class="json-viewer" id="drawerJsonContent"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="importModal" class="drawer-overlay">
+      <div class="card import-modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+          <div>
+            <h3 style="font-size:15px;color:var(--text-main)">📥 导入真实网络抓包报文</h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px">将从浏览器开发者工具 (F12 → Network) 或 Charles/Fiddler 复制的真实 API 响应粘贴于此。</p>
+          </div>
+          <button class="btn-close" id="btnCloseImportModal">&times;</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center">
+          <span style="font-size:12px;color:var(--text-muted)">预设示例:</span>
+          <button class="btn btn-xs btn-outline" id="btnPresetSubmit">测验提交响应 (Submit)</button>
+          <button class="btn btn-xs btn-outline" id="btnPresetQuests">试题集加载 (Quest List)</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">请求 URL</label>
+            <input type="text" id="importUrlInput" class="form-input" style="padding-left:12px" placeholder="https://zhiyouxue100.com/trot/challenge/submit">
+          </div>
+          <div>
+            <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">真实响应内容 (Response Body JSON)</label>
+            <textarea id="importJsonInput" class="form-input import-json-textarea" placeholder='{"wrapper": {"challengeId": "...", "score": 8, "totalNum": 10, "rightNum": 8, "questionResultSet": [...]}}'></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
+            <button class="btn btn-outline" id="btnCancelImport">取消</button>
+            <button class="btn btn-primary" id="btnSubmitImport">🚀 运行提取器并写入数据库</button>
+          </div>
+        </div>
+      </div>
+    <!-- Sync Modal -->
+    <div id="syncModal" class="drawer-overlay">
+      <div class="card import-modal-card" style="max-width:480px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+          <div>
+            <h3 style="font-size:15px;color:var(--text-main);display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">🔄</span> 同步学生账号数据
+            </h3>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:4px">
+              支持知优学任意学生账号。输入手机号与密码，即可一键同步该学生的诊断测验、错题集与学习遥测记录。
+            </p>
+          </div>
+          <button class="btn-close" id="btnCloseSyncModal">&times;</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">学生手机号 / 账号</label>
+            <input type="text" id="syncAccountInput" class="form-input" style="padding-left:12px" placeholder="例如: 17662135866 或 任意知优学账号" value="17662135866">
+          </div>
+          <div>
+            <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px">登录密码</label>
+            <input type="password" id="syncPasswordInput" class="form-input" style="padding-left:12px" placeholder="知优学登录密码" value="123321">
+          </div>
+          <div id="syncProgressMsg" style="font-size:12px;color:var(--text-muted);display:none;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px">
+            ⏳ 正在与知优学云端通信，拉取测评及错题数据...
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px">
+            <button class="btn btn-outline" id="btnCancelSync">取消</button>
+            <button class="btn btn-primary" id="btnSubmitSync" style="background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff;font-weight:600">
+              🚀 开始全量同步
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Training Detail Modal (Sheet 10 训练详情列表) -->
+    <div id="trainingDetailModal" class="drawer-overlay">
+      <div class="card import-modal-card" style="width:1040px;max-width:95vw">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <h3 id="tdModalTitle" style="font-size:16px">训练详情列表</h3>
+            <p id="tdModalSub" style="font-size:12px;color:var(--text-muted);margin-top:3px"></p>
+          </div>
+          <button class="btn-close" id="btnCloseTdModal">&times;</button>
+        </div>
+        <div id="tdModalBody" style="overflow-x:auto"></div>
+      </div>
+    </div>
+
+    <!-- Image / Question Screenshot Lightbox Modal -->
+    <div id="imageLightboxModal" class="drawer-overlay" style="align-items:center;justify-content:center">
+      <div class="card" style="max-width:92vw;max-height:92vh;padding:18px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+          <h3 id="lightboxTitle" style="font-size:14px">图片详情</h3>
+          <button class="btn-close" id="btnCloseLightbox">&times;</button>
+        </div>
+        <div id="lightboxMeta" style="font-size:12px;color:var(--text-muted)"></div>
+        <div style="text-align:center;overflow:auto">
+          <img id="lightboxImage" style="max-width:86vw;max-height:74vh;border-radius:8px;border:1px solid var(--border-subtle)" alt="预览图片">
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

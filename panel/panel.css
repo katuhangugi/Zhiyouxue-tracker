@@ -1,0 +1,218 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, sans-serif;
+  color: #ffffff;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  padding: 20px 28px 16px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #6bbbf2 0%, #82c8f2 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .48);
+  box-shadow: -4px 8px 24px rgba(18, 72, 118, .28);
+  position: relative;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 28px;
+}
+
+.close-btn {
+  position: absolute;
+  right: -12px;
+  top: -8px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .18);
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: background .15s, transform .12s;
+}
+.close-btn:hover {
+  background: rgba(255, 255, 255, .34);
+  transform: scale(1.06);
+}
+
+h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(42, 112, 166, .22);
+}
+
+.question-card {
+  width: 100%;
+  margin-top: 14px;
+  padding: 15px 22px 16px;
+  border-radius: 12px;
+  background: rgba(190, 229, 252, .68);
+}
+
+.context-bar {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  padding: 0;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  text-shadow: 0 1px 1px rgba(34, 102, 156, .2);
+}
+
+/* Stats row */
+#stats {
+  display: none;
+}
+
+/* Number grid */
+#grid {
+  display: grid;
+  grid-template-columns: repeat(4, 38px);
+  justify-content: space-between;
+  gap: 10px 0;
+  margin-top: 14px;
+  padding: 2px;
+  max-height: 112px;
+  align-content: start;
+  overflow-y: auto;
+}
+
+.num {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 19px;
+  cursor: pointer;
+  background: #ffffff;
+  color: #2877b5;
+  border: 2px solid #8cc7eb;
+  transition: transform .12s, box-shadow .12s, border-color .12s, background .12s;
+  position: relative;
+  user-select: none;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  font-family: inherit;
+}
+.num:hover {
+  transform: scale(1.06);
+  border-color: #247fc1;
+}
+.num:active { transform: scale(.95); }
+
+.num.correct {
+  background: #ecfdf5;
+  color: #15803d;
+  border-color: #4ade80;
+}
+.num.wrong {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #f87171;
+}
+.num.selected {
+  border-color: #1979bd !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .8);
+  background: #e4f5ff;
+  color: #1670b0;
+  transform: scale(1.06);
+}
+
+.num.sent::after {
+  content: '✓';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #fff;
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.help-btn {
+  align-self: center;
+  width: 220px;
+  height: 40px;
+  margin-top: 18px;
+  padding: 0 10px;
+  border-radius: 22px;
+  border: 2px solid #1979bd;
+  background: #ffd400;
+  color: #171717;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(28, 101, 151, .24);
+  transition: transform .12s, opacity .15s, box-shadow .15s;
+}
+.help-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(28, 101, 151, .32);
+}
+.help-btn:disabled {
+  background: #fde047;
+  color: #475569;
+  border-color: #60a5fa;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.selected-box {
+  min-height: 16px;
+  margin-top: 10px;
+  color: rgba(255, 255, 255, .92);
+  font-size: 11.5px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#status {
+  display: none;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, .45);
+  color: #fef08a;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+}
+#status.visible {
+  display: block;
+}
+
+#grid::-webkit-scrollbar { width: 4px; }
+#grid::-webkit-scrollbar-track { background: transparent; }
+#grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .45); border-radius: 4px; }

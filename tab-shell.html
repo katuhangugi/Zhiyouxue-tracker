@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智优学</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: #eef4f8;
+      border-bottom: 1px solid #cbd5df;
+    }
+    .browser-chrome {
+      width: 100%;
+      height: 46px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tabs {
+      width: 100%;
+      height: 46px;
+      display: flex;
+      align-items: end;
+      gap: 6px;
+      padding: 7px 12px 0;
+      background: linear-gradient(#edf5fb, #d9eaf5);
+    }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      width: min(390px, 42vw);
+      min-width: 220px;
+      padding: 0 16px;
+      text-align: left;
+    }
+    .tab img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+    .tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toolbar {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: #f7fafc;
+      border-top: 1px solid #cbd5df;
+      display: none;
+    }
+    .nav-button {
+      min-width: 30px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #64748b;
+      font-size: 21px;
+      line-height: 1;
+    }
+    .nav-button:hover { background: #e6eef5; color: #1e4f7a; }
+    .address {
+      min-width: 0;
+      flex: 1;
+      height: 32px;
+      padding: 0 15px;
+      border: 1px solid #d4dde5;
+      border-radius: 17px;
+      outline: 0;
+      background: #ffffff;
+      color: #64748b;
+      font: 13px "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    .address:focus { border-color: #8bb8d8; color: #334155; }
+    button {
+      height: 39px;
+      min-width: 0;
+      border: 1px solid #cbd5df;
+      border-bottom: 0;
+      border-radius: 9px 9px 0 0;
+      background: #f8fafc;
+      color: #64748b;
+      font: 600 14px "Microsoft YaHei", "Segoe UI", sans-serif;
+      cursor: pointer;
+      transition: background .12s ease, color .12s ease;
+    }
+    button:hover { background: #ffffff; color: #1e4f7a; }
+    .tab.active {
+      background: #ffffff;
+      color: #1e4f7a;
+      border-color: #b8c7d6;
+      box-shadow: 0 -1px 0 #ffffff;
+    }
+    button[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="browser-chrome">
+    <nav class="tabs" aria-label="系统标签页">
+      <button id="qaTab" class="tab active" type="button">
+        <img src="assets/zhiyouxue-icon.ico" alt="">
+        <span class="tab-label">答疑系统</span>
+      </button>
+      <button id="learningTab" class="tab" type="button">
+        <img src="assets/zhiyouxue-icon.ico" alt="">
+        <span class="tab-label">学习系统</span>
+      </button>
+    </nav>
+    <div class="toolbar" aria-label="浏览器导航">
+      <button id="back" class="nav-button" type="button" title="后退">‹</button>
+      <button id="forward" class="nav-button" type="button" title="前进">›</button>
+      <button id="reload" class="nav-button" type="button" title="刷新">↻</button>
+      <input id="address" class="address" type="text" spellcheck="false" aria-label="地址">
+    </div>
+  </div>
+  <script>
+    const qaTab = document.getElementById('qaTab');
+    const learningTab = document.getElementById('learningTab');
+    const address = document.getElementById('address');
+
+    function setState(state) {
+      const active = state && state.activeTab === 'learning'
+        ? state.activeTab
+        : 'qa';
+      qaTab.classList.toggle('active', active === 'qa');
+      learningTab.classList.toggle('active', active === 'learning');
+      if (document.activeElement !== address) address.value = (state && state.url) || '';
+    }
+
+    qaTab.addEventListener('click', () => window.zyxTabs.select('qa'));
+    learningTab.addEventListener('click', () => window.zyxTabs.select('learning'));
+    document.getElementById('back').addEventListener('click', () => window.zyxTabs.navigation('back'));
+    document.getElementById('forward').addEventListener('click', () => window.zyxTabs.navigation('forward'));
+    document.getElementById('reload').addEventListener('click', () => window.zyxTabs.navigation('reload'));
+    address.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') window.zyxTabs.navigate(address.value);
+    });
+    window.zyxTabs.onState(setState);
+  </script>
+</body>
+</html>

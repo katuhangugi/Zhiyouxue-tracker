@@ -1,0 +1,52 @@
+{
+  "config_version": 4,
+  "updated_at": "2026-12-16T00:00:00Z",
+  "updated_by": "system",
+  "modules": {
+    "intelligent_training": true,
+    "summer_training": true,
+    "training": true,
+    "sync_training": true,
+    "task": true,
+    "wrong_book": true,
+    "english_memory": true
+  },
+  "categories": {
+    "content": true,
+    "behavior": true
+  },
+  "events": {
+    "assessment_graded": true,
+    "scoreboard_loaded": true,
+    "assessment_submitted": true,
+    "question_set_loaded": true,
+    "question_viewed": true,
+    "unit_tree_loaded": true,
+    "product_list_loaded": true,
+    "wrong_book_sync": true,
+    "task_list_sync": true,
+    "explanation_viewed": true,
+    "video_play": true,
+    "video_pause": true,
+    "video_complete": true,
+    "log_saved": true,
+    "explain_requested": true,
+    "consult_feedback": true,
+    "question_answered": true,
+    "student_click": true,
+    "student_login": true,
+    "subject_enter": true,
+    "subject_exit": true,
+    "page_context": true
+  },
+  "api_url": "http://localhost:3000/api/ingest",
+  "explain_url": "http://localhost:3000/api/explain-request",
+  "forwarding": {
+    "enabled": true,
+    "base_url": "https://aibx.zhiyouxuekeji.com"
+  },
+  "modes": {
+    "autonomous": true,
+    "task": true
+  }
+}

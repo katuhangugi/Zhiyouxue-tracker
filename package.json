@@ -1,0 +1,37 @@
+{
+    "name":  "zhiyouxue-tracker",
+    "version":  "1.0.0",
+    "description":  "智优学学习追踪系统 - 单窗口双 Tab 流转、侧边吸附选题答疑、事件分层采集与霸屏通知平台",
+    "main":  "main.js",
+    "scripts":  {
+                    "start":  "electron .",
+                    "admin:web":  "node admin-web.js",
+                    "dev":  "DEV=1 electron .",
+                    "server":  "node server/server.js",
+                    "test":  "node --test tests/*.test.js",
+                    "build":  "npm run build:client",
+                    "build:all":  "npm run build:client",
+                    "build:client":  "electron-builder --config electron-builder.client.json",
+                    "build:win":  "npm run build:client",
+                    "build:installer":  "electron-builder --config electron-builder.client.json --win nsis",
+                    "build:portable":  "electron-builder --config electron-builder.client.portable.json --win portable"
+                },
+    "keywords":  [
+                     "zhiyouxue",
+                     "education",
+                     "tracking",
+                     "electron",
+                     "learning"
+                 ],
+    "author":  "智优学团队",
+    "license":  "MIT",
+    "dependencies":  {
+                         "cors":  "^2.8.5",
+                         "express":  "^4.19.2",
+                         "pg":  "^8.23.1"
+                     },
+    "devDependencies":  {
+                            "electron":  "^22.3.27",
+                            "electron-builder":  "^24.13.3"
+                        }
+}

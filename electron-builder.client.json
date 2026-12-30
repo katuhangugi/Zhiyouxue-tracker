@@ -1,0 +1,39 @@
+{
+  "appId": "com.zhiyouxue.learning",
+  "productName": "智优学学习答疑",
+  "directories": {
+    "output": "dist/client"
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "window1-preload.js",
+    "window-shell.html",
+    "window-shell-preload.js",
+    "notify-overlay.html",
+    "tracker.js",
+    "src/**/*",
+    "panel/**/*",
+    "assets/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "server",
+      "to": "server",
+      "filter": [
+        "**/*",
+        "!data.db*",
+        "!public/**/*"
+      ]
+    }
+  ],
+  "win": {
+    "target": [
+      "nsis",
+      "portable"
+    ],
+    "icon": "assets/zhiyouxue-icon.ico",
+    "artifactName": "ZhiYouXue-Learning-${version}.${ext}"
+  }
+}

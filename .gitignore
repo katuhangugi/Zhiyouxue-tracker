@@ -1,0 +1,24 @@
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build and runtime output
+dist/
+tmp/
+*.log
+server/*.db*
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Electron packaging output
+release/
+out/
+*.asar

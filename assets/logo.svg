@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="826" height="826" viewBox="0 0 826 826" role="img" aria-labelledby="title desc">
+  <title id="title">智优学</title>
+  <desc id="desc">智优学科技培优 遇见未来 logo</desc>
+  <rect width="826" height="826" fill="#fff"/>
+  <g transform="translate(253 65)">
+    <path d="M128 146c-7-57-47-112-104-106-48 5-75 51-66 96 8 42 39 63 78 67 31 3 59 11 84 30 2-29 12-57 8-87Z" fill="#ffba00"/>
+    <path d="M139 99c4 35 0 69-20 102-18 30-45 48-67 61-33 19-47 51-31 77 18 30 55 37 81 18 37-27 49-79 50-128 1-48-1-88-13-130Z" fill="#1683e8"/>
+    <path d="M158 180c-8-39-2-82 18-111 22-33 53-49 83-42 37 8 51 45 36 74-12 24-35 31-58 31-31 1-61 16-79 48Z" fill="#1683e8"/>
+    <path d="M177 198c16 18 31 27 48 31 21 5 31 23 26 42-7 25-34 35-56 23-20-12-29-38-18-63Z" fill="#35c936"/>
+  </g>
+  <g fill="#1683e8" font-family="Microsoft YaHei, SimHei, sans-serif" text-anchor="middle">
+    <text x="413" y="575" font-size="154" font-weight="700" letter-spacing="-12">智优学</text>
+    <text x="413" y="650" font-size="43" font-weight="600" letter-spacing="22">科技培优 遇见未来</text>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+# Node / Electron
+node_modules/
+dist/
+dist-fix/
+dist-perf/
+release/
+
+# Dev / OS
+.git/
+.gitignore
+*.md
+scratch/
+scratch-startup-log/
+tmp/
+tests/
+
+# Secrets — never bake .env into the image
+.env
+
+# SQLite leftovers (we use Postgres in Docker)
+server/data.db
+server/data.db-shm
+server/data.db-wal

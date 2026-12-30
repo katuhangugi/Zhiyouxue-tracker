@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>霸屏通知</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+      background: rgba(2, 6, 23, 0.90);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      user-select: none;
+    }
+
+    .stage {
+      width: min(760px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Classic boxed card mode */
+    .stage.card-mode {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 28px 32px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Borderless floating showcase mode */
+    .stage.borderless-mode {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 12px 16px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .countdown {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      background: rgba(14, 165, 233, 0.16);
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .12s, background .15s, border-color .15s;
+    }
+    .sound-btn:hover {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+    .sound-btn.playing {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #34d399;
+      color: #a7f3d0;
+      animation: soundPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes soundPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.38); }
+      50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+    }
+
+    /* Image wrapper: borderless by default, boxed when card-mode */
+    .img-wrap {
+      display: none;
+      position: relative;
+      text-align: center;
+    }
+    .stage.card-mode .img-wrap {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .stage.borderless-mode .img-wrap {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+    }
+    .img-wrap img {
+      max-width: 100%;
+      max-height: 360px;
+      cursor: zoom-in;
+      object-fit: contain;
+    }
+    .stage.card-mode .img-wrap img {
+      border-radius: 8px;
+    }
+    .stage.borderless-mode .img-wrap img {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .img-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .content {
+      font-size: 16px;
+      line-height: 1.75;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      max-width: 660px;
+    }
+    .stage.borderless-mode .content {
+      text-align: center;
+    }
+
+    .reply-wrap {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .reply-wrap label {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .reply-wrap input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+    .reply-wrap input:focus {
+      border-color: #38bdf8;
+    }
+
+    .actions {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-top: 6px;
+    }
+    .stage.borderless-mode .actions {
+      justify-content: center;
+    }
+    .btn {
+      padding: 11px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(30, 41, 59, 0.88);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s, background .15s;
+    }
+    .btn:hover { transform: translateY(-1px); background: #334155; }
+    .btn.primary {
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    }
+
+    /* Click-to-zoom lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 94vh;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage borderless-mode" id="stageContainer">
+    <div class="top-bar">
+      <span class="pill" id="topPill">📢 系统重要通知</span>
+      <div class="top-right">
+        <button type="button" class="sound-btn" id="btnPlaySound">🔊 播放声音</button>
+        <span class="countdown" id="countdownText"></span>
+      </div>
+    </div>
+
+    <div class="img-wrap" id="imgWrap">
+      <img id="notifImg" alt="通知图片" />
+      <div class="img-hint">点击图片可放大查看</div>
+    </div>
+
+    <h1 id="notifTitle">通知</h1>
+    <div class="content" id="notifContent"></div>
+
+    <div class="reply-wrap" id="replyWrap">
+      <label for="replyInput">回复内容（可选，将回传至后台）</label>
+      <input id="replyInput" type="text" placeholder="请输入反馈或备注信息..." />
+    </div>
+
+    <div class="actions" id="actionsBar"></div>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" alt="放大查看" />
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    let activeNotification = null;
+    let displayedAtMs = Date.now();
+    let timer = null;
+    let audioEl = null;
+    let isPlayingSound = false;
+
+    const soundBtn = document.getElementById('btnPlaySound');
+
+    function setSoundUi(playing) {
+      isPlayingSound = playing;
+      if (playing) {
+        soundBtn.classList.add('playing');
+        soundBtn.textContent = '⏹ 停止播放';
+      } else {
+        soundBtn.classList.remove('playing');
+        soundBtn.textContent = '🔊 播放声音';
+      }
+    }
+
+    function playChimeTone() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [587.33, 880]; // D5 -> A5 pleasant notification chime
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.38);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.4);
+        });
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
+      } catch (e) {}
+    }
+
+    function stopSound() {
+      if (audioEl) {
+        try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {}
+        audioEl = null;
+      }
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (e) {}
+      setSoundUi(false);
+    }
+
+    function playNotificationSound() {
+      stopSound();
+      if (!activeNotification) return;
+
+      const audioUrl = activeNotification.audio_url && String(activeNotification.audio_url).trim();
+      if (audioUrl) {
+        try {
+          audioEl = new Audio(audioUrl);
+          setSoundUi(true);
+          audioEl.onended = () => setSoundUi(false);
+          audioEl.onerror = () => {
+            setSoundUi(false);
+            playTtsOrChime();
+          };
+          audioEl.play().catch(() => {
+            setSoundUi(false);
+            playTtsOrChime();
+          });
+          return;
+        } catch (e) {}
+      }
+      playTtsOrChime();
+    }
+
+    function playTtsOrChime() {
+      playChimeTone();
+      const text = [activeNotification && activeNotification.title, activeNotification && activeNotification.content]
+        .filter(Boolean).join('。').trim();
+      if (text && window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
+        try {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-CN';
+          utter.rate = 1.0;
+          setSoundUi(true);
+          utter.onend = () => setSoundUi(false);
+          utter.onerror = () => setSoundUi(false);
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (e) {}
+      }
+      setSoundUi(true);
+      setTimeout(() => setSoundUi(false), 900);
+    }
+
+    soundBtn.addEventListener('click', () => {
+      if (isPlayingSound) stopSound();
+      else playNotificationSound();
+    });
+
+    function submitAck(actionText) {
+      if (!activeNotification) return;
+      if (timer) clearInterval(timer);
+      stopSound();
+      const replyInput = document.getElementById('replyInput');
+      ipcRenderer.send('notification-ack', {
+        notification_id: activeNotification.notification_id,
+        action_taken: actionText || '我知道了',
+        reply_text: replyInput ? replyInput.value.trim() : '',
+        displayed_at: new Date(displayedAtMs).toISOString(),
+        duration_ms: Math.max(0, Date.now() - displayedAtMs),
+        is_preview: Boolean(activeNotification.is_preview)
+      });
+    }
+
+    const imgEl = document.getElementById('notifImg');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    imgEl.addEventListener('click', () => {
+      lightboxImg.src = imgEl.src;
+      lightbox.classList.add('open');
+    });
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+    window.addEventListener('beforeunload', stopSound);
+
+    function renderNotification(data) {
+      if (!data) return;
+      activeNotification = data;
+      displayedAtMs = Date.now();
+      stopSound();
+
+      const stage = document.getElementById('stageContainer');
+      const borderless = data.borderless_image !== false;
+      stage.className = borderless ? 'stage borderless-mode' : 'stage card-mode';
+
+      const pill = document.getElementById('topPill');
+      pill.textContent = data.is_preview ? '📢 霸屏通知 · 测试预览' : '📢 系统重要通知';
+
+      document.getElementById('notifTitle').textContent = data.title || '霸屏通知';
+      document.getElementById('notifContent').textContent = data.content || '';
+
+      const imgWrap = document.getElementById('imgWrap');
+      if (data.image_url) {
+        imgEl.src = data.image_url;
+        imgWrap.style.display = 'block';
+      } else {
+        imgWrap.style.display = 'none';
+      }
+
+      const replyWrap = document.getElementById('replyWrap');
+      replyWrap.style.display = data.allow_reply !== false ? 'flex' : 'none';
+
+      const buttons = Array.isArray(data.action_buttons) && data.action_buttons.length
+        ? data.action_buttons
+        : ['我知道了'];
+      const actionsBar = document.getElementById('actionsBar');
+      actionsBar.innerHTML = '';
+      buttons.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.className = idx === 0 ? 'btn primary' : 'btn';
+        btn.textContent = label;
+        btn.addEventListener('click', () => submitAck(label));
+        actionsBar.appendChild(btn);
+      });
+
+      const cd = document.getElementById('countdownText');
+      if (timer) clearInterval(timer);
+      let secs = Number(data.auto_close_seconds) || 0;
+      if (secs > 0) {
+        cd.textContent = `${secs}s 后自动确认`;
+        timer = setInterval(() => {
+          secs -= 1;
+          if (secs <= 0) {
+            clearInterval(timer);
+            submitAck(buttons[0] || '自动关闭');
+          } else {
+            cd.textContent = `${secs}s 后自动确认`;
+          }
+        }, 1000);
+      } else {
+        cd.textContent = data.require_ack === false ? '' : '请确认后继续学习';
+      }
+
+      if (data.auto_play_audio !== false) {
+        setTimeout(playNotificationSound, 150);
+      }
+    }
+
+    ipcRenderer.on('notification-data', (_e, data) => renderNotification(data));
+    ipcRenderer.invoke('get-active-notification').then((data) => {
+      if (data && !activeNotification) renderNotification(data);
+    }).catch(() => {});
+  </script>
+</body>
+</html>

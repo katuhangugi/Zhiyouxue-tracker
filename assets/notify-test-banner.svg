@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" width="420" height="220" fill="none">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+      <stop offset="65%" stop-color="#6366f1" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shieldGrad" x1="120" y1="30" x2="300" y2="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="175" y1="52" x2="245" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0ea5e9" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Soft radial glow only (completely transparent & borderless edges) -->
+  <ellipse cx="210" cy="112" rx="185" ry="96" fill="url(#halo)"/>
+
+  <!-- Floating sparkles -->
+  <path d="M74 70 L78 80 L88 84 L78 88 L74 98 L70 88 L60 84 L70 80 Z" fill="#fde047" opacity="0.92"/>
+  <path d="M342 54 L345 62 L353 65 L345 68 L342 76 L339 68 L331 65 L339 62 Z" fill="#7dd3fc" opacity="0.92"/>
+  <circle cx="98" cy="148" r="5" fill="#a78bfa" opacity="0.85"/>
+  <circle cx="326" cy="142" r="6" fill="#34d399" opacity="0.85"/>
+  <circle cx="305" cy="48" r="3.5" fill="#f472b6" opacity="0.9"/>
+
+  <!-- Floating badge / megaphone + book emblem (no box/border) -->
+  <g filter="url(#softGlow)">
+    <path d="M210 28 C246 42 276 44 282 48 L282 108 C282 152 246 180 210 194 C174 180 138 152 138 108 L138 48 C144 44 174 42 210 28 Z" fill="url(#shieldGrad)"/>
+    <path d="M210 38 C240 49 266 52 271 55 L271 107 C271 144 240 169 210 182 C180 169 149 144 149 107 L149 55 C154 52 180 49 210 38 Z" fill="#0f172a" fill-opacity="0.22"/>
+  </g>
+
+  <!-- Notification bell & sound waves inside -->
+  <path d="M210 64 C192 64 178 78 178 96 V116 L168 128 H252 L242 116 V96 C242 78 228 64 210 64 Z" fill="url(#goldGrad)"/>
+  <path d="M198 132 C200 140 220 140 222 132 Z" fill="#fef08a"/>
+  <circle cx="210" cy="60" r="6" fill="#fef08a"/>
+
+  <!-- Sound arcs -->
+  <path d="M254 84 C264 94 264 112 254 122" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+  <path d="M266 74 C281 90 281 116 266 132" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M166 84 C156 94 156 112 166 122" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"/>
+  <path d="M154 74 C139 90 139 116 154 132" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Floating caption pill -->
+  <g>
+    <rect x="122" y="166" width="176" height="32" rx="16" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5"/>
+    <text x="210" y="187" text-anchor="middle" fill="#f8fafc" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" font-weight="700">智优学 · 重要学习提醒</text>
+  </g>
+</svg>

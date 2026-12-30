@@ -1,0 +1,42 @@
+﻿version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: zhiyouxue-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tracker_user
+      POSTGRES_PASSWORD: Ngugi1710
+      POSTGRES_DB: zhiyouxue
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker_user -d zhiyouxue"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zhiyouxue-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://tracker_user:Ngugi1710@db:5432/zhiyouxue
+      PGSSL: "false"
+      PGPOOL_MAX: "10"
+      PG_CONNECTION_TIMEOUT_MS: "10000"
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+    driver: local

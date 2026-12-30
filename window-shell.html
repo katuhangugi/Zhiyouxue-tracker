@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智优学</title>
+  <style>
+    :root { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: #eef4f8; }
+    .tabs {
+      height: 36px; display: flex; align-items: end; gap: 4px; padding: 0 12px;
+      background: linear-gradient(#eef7fc, #dcebf5); border-bottom: 1px solid #cbd5df;
+    }
+    .tab {
+      height: 32px; min-width: 116px; padding: 0 18px; border: 1px solid transparent;
+      border-bottom: 0; border-radius: 8px 8px 0 0; background: transparent; color: #64748b;
+      font: 13px "Microsoft YaHei", sans-serif; cursor: pointer;
+    }
+    .tab:hover:not(:disabled) { color: #1e4f7a; background: #e6f1f8; }
+    .tab.active { color: #1e4f7a; background: #fff; border-color: #cbd5df; font-weight: 700; }
+    .tab:disabled { color: #a8b5c2; cursor: not-allowed; }
+    .toolbar {
+      height: 46px; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+      background: linear-gradient(#f7fbfe, #dcebf5); border-bottom: 1px solid #cbd5df;
+    }
+    .nav-button {
+      width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+      background: transparent; color: #64748b; font: 24px/30px "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+    .nav-button:hover { background: #e2edf5; color: #1e4f7a; }
+    /* Keep the app tab-like without exposing the remote site URL. */
+    .address { display: none; }
+    .address:focus { border-color: #8bb8d8; color: #1e293b; }
+    .brand { width: 84px; margin-left: auto; color: #1e4f7a; font-size: 12px; font-weight: 700; text-align: right; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="tabs" role="tablist" aria-label="系统标签页">
+    <button id="tab-member" class="tab active" type="button" role="tab" aria-selected="true">答疑系统</button>
+    <button id="tab-learning" class="tab" type="button" role="tab" aria-selected="false" disabled>学习系统</button>
+  </div>
+  <div class="toolbar" aria-label="浏览器地址栏">
+    <button id="back" class="nav-button" type="button" title="后退">‹</button>
+    <button id="forward" class="nav-button" type="button" title="前进">›</button>
+    <button id="reload" class="nav-button" type="button" title="刷新">↻</button>
+    <input id="address" class="address" type="text" spellcheck="false" aria-label="地址">
+    <div id="brand" class="brand">答疑系统</div>
+  </div>
+  <script>
+    const address = document.getElementById('address');
+    const brand = document.getElementById('brand');
+    const memberTab = document.getElementById('tab-member');
+    const learningTab = document.getElementById('tab-learning');
+    function setActiveTab(tab) {
+      const learning = tab === 'learning';
+      memberTab.classList.toggle('active', !learning);
+      learningTab.classList.toggle('active', learning);
+      memberTab.setAttribute('aria-selected', String(!learning));
+      learningTab.setAttribute('aria-selected', String(learning));
+    }
+    function setState(state) {
+      if (document.activeElement !== address) address.value = (state && state.url) || '';
+      if (state && state.title) brand.textContent = state.title;
+      if (state && state.tabs) learningTab.disabled = !state.tabs.learning;
+      setActiveTab((state && state.activeTab) || 'member');
+    }
+    memberTab.addEventListener('click', () => window.zyxWindow.switchTab('member'));
+    learningTab.addEventListener('click', () => window.zyxWindow.switchTab('learning'));
+    document.getElementById('back').addEventListener('click', () => window.zyxWindow.navigation('back'));
+    document.getElementById('forward').addEventListener('click', () => window.zyxWindow.navigation('forward'));
+    document.getElementById('reload').addEventListener('click', () => window.zyxWindow.navigation('reload'));
+    address.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') window.zyxWindow.navigate(address.value);
+    });
+    window.zyxWindow.onState(setState);
+  </script>
+</body>
+</html>

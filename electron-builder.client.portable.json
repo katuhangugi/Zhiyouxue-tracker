@@ -1,0 +1,40 @@
+{
+    "appId":  "com.zhiyouxue.learning",
+    "productName":  "智优学学习答疑",
+    "compression":  "store",
+    "directories":  {
+                        "output":  "dist/client-tab"
+                    },
+    "files":  [
+                  "main.js",
+                  "preload.js",
+                  "window1-preload.js",
+                  "window-shell.html",
+                  "window-shell-preload.js",
+                  "notify-overlay.html",
+                  "tracker.js",
+                  "src/**/*",
+                  "panel/**/*",
+                  "assets/**/*",
+                  "package.json"
+              ],
+    "extraResources":  [
+                           {
+                               "from":  "server",
+                               "to":  "server",
+                               "filter":  [
+                                              "**/*",
+                                              "!data.db*",
+                                              "!public/**/*"
+                                          ]
+                           }
+                       ],
+    "win":  {
+                "target":  [
+                               "portable"
+                           ],
+                "icon":  "assets/zhiyouxue-icon.ico",
+                "artifactName":  "ZhiYouXue-Learning-Keypad-${version}.${ext}"
+            },
+    "npmRebuild":  false
+}
